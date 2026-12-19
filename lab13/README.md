@@ -14,48 +14,6 @@ Lima перенаправляет порт ВМ 80 на `127.0.0.1:8083` ком�
 ВМ получает 2 CPU, 2 GiB памяти и диск 12 GiB. Потребуется свободное место также
 для базового Ubuntu-образа, готового образа Packer и рабочего диска Lima.
 
-## Установка инструментов
-
-```bash
-brew tap hashicorp/tap
-brew install hashicorp/tap/packer qemu ansible
-```
-
-Lima уже установлена вместе с Colima. Если команды `limactl` нет:
-
-```bash
-brew install lima
-```
-
-Проверка:
-
-```bash
-packer version
-ansible-playbook --version
-qemu-system-aarch64 --version
-limactl --version
-```
-
-Если `releases.hashicorp.com` отвечает HTTP 404, собери Packer и плагины
-из официальных исходников GitHub:
-
-```bash
-brew install go
-cd ~/my_hw/nikonenkoegor-docker-lab10/lab13
-make tools
-.build/bin/packer version
-```
-
-Требуется Go не ниже 1.26.11. Скрипт собирает Packer 1.16.3 и те же версии
-плагинов QEMU и Ansible, которые указаны в HCL. Сборка требует интернета для
-GitHub и Go-модулей и при первом запуске может занять несколько минут.
-Готовые инструменты, исходники и Go-кеш находятся в `.build/` и не попадают в Git.
-Makefile автоматически выбирает локальный `.build/bin/packer`, если он есть;
-менять PATH или повторять установку Packer через Homebrew не требуется.
-
-Установку инструментов выполняем на Mac. Внутри ВМ установку Python, зависимостей
-приложения и Nginx выполняет только Ansible во время сборки.
-
 ## 1. Сборка образа
 
 ```bash
@@ -164,24 +122,6 @@ curl -i http://localhost:8083/
 OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES ansible-playbook -i ansible/inventory.ini ansible/deploy.yml
 ```
 
-## Материалы для сдачи
-
-Сдай ссылку на эту ветку Git-репозитория и укажи каталог `lab13/`.
-Перед сдачей сохрани реальные результаты; сам код не подтверждает успешную сборку.
-
-```bash
-cp .build/manifest.json evidence/manifest.json
-qemu-img info .build/image/lab13.qcow2 > evidence/image-info.txt
-limactl list lab13-app > evidence/vm-list.txt
-curl -i http://localhost:8083/ > evidence/http.txt
-```
-
-Дополнительно можно приложить снимки окончания сборки, страницы приложения и
-успешных recap первого запуска, перезагрузки и повторного запуска.
-Инструкции по содержимому подтверждений — в [evidence/README.md](evidence/README.md).
-Перед коммитом проверь `git status`: в репозиторий должны попасть код, README
-и выбранные подтверждения, но не `.build/`, образы дисков и SSH-ключи.
-
 ## Остановка и новая сборка
 
 ```bash
@@ -206,10 +146,3 @@ make deploy EXTRA_ARGS='-e vm_name=lab13-app-v2 -e http_port=8084'
 limactl stop lab13-app
 limactl delete lab13-app
 ```
-
-## Основание выбора платформы
-
-- [Packer QEMU builder](https://github.com/hashicorp/packer-plugin-qemu/blob/main/docs/builders/qemu.mdx): сборка образа диска и Ansible provisioner в общем pipeline Packer.
-- [Настройки QEMU builder](https://github.com/hashicorp/packer-plugin-qemu/blob/main/docs-partials/builder/qemu/Config-not-required.mdx): `disk_image`, `qcow2`, `hvf`, `qemu_binary`, ARM-машина `virt`.
-- [Шаблон Lima](https://github.com/lima-vm/lima/blob/master/templates/default.yaml): собственный образ через `images.location`, архитектура `aarch64`, `vmType: qemu` и перенаправление портов.
-- [Ansible provisioner](https://github.com/hashicorp/packer-plugin-ansible/blob/main/docs/provisioners/ansible.mdx): запуск playbook на временной ВМ во время сборки.
