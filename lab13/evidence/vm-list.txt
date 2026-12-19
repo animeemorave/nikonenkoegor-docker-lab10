@@ -1,0 +1,2 @@
+NAME         STATUS     SSH                VMTYPE    ARCH       CPUS    MEMORY    DISK     DIR
+lab13-app    Running    127.0.0.1:55625    qemu      aarch64    2       2GiB      12GiB    ~/.lima/lab13-app

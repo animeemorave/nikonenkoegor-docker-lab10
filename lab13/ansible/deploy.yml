@@ -1,0 +1,166 @@
+- name: Create a VM from the Packer image
+  hosts: local
+  gather_facts: false
+  vars_files:
+    - vars.yml
+  environment:
+    LIMA_HOME: "{{ lima_home }}"
+  tasks:
+    - name: Check the built image
+      ansible.builtin.stat:
+        path: "{{ image_path }}"
+        checksum_algorithm: sha256
+      register: image_file
+
+    - name: Require a completed Packer build
+      ansible.builtin.assert:
+        that:
+          - image_file.stat.exists
+        fail_msg: Run make build first.
+
+    - name: Read the Packer manifest
+      ansible.builtin.set_fact:
+        expected_image_id: "{{ (lookup('file', manifest_path) | from_json).builds[-1].custom_data.image_id }}"
+
+    - name: Check whether the named VM already exists
+      ansible.builtin.stat:
+        path: "{{ lima_home }}/{{ vm_name }}/lima.yaml"
+      register: existing_vm
+
+    - name: Read the existing VM configuration
+      ansible.builtin.slurp:
+        src: "{{ lima_home }}/{{ vm_name }}/lima.yaml"
+      register: existing_config
+      when: existing_vm.stat.exists
+
+    - name: Require the existing VM to use the same image and port
+      ansible.builtin.assert:
+        that:
+          - vm_config.images[0].location == (image_path | realpath)
+          - vm_config.images[0].digest == 'sha256:' ~ image_file.stat.checksum
+          - vm_config.portForwards[0].hostPort == (http_port | int)
+        fail_msg: This VM belongs to another image or configuration. Use a different vm_name and free http_port.
+      vars:
+        vm_config: "{{ existing_config.content | b64decode | from_yaml }}"
+      when: existing_vm.stat.exists
+
+    - name: Render the Lima configuration
+      ansible.builtin.template:
+        src: lima.yaml.j2
+        dest: "{{ project_dir }}/.build/lima.yaml"
+        mode: '0600'
+
+    - name: Create the VM once
+      ansible.builtin.command:
+        argv:
+          - limactl
+          - create
+          - --tty=false
+          - "--name={{ vm_name }}"
+          - "{{ project_dir }}/.build/lima.yaml"
+        creates: "{{ lima_home }}/{{ vm_name }}/lima.yaml"
+
+    - name: Read the VM status
+      ansible.builtin.command:
+        argv:
+          - limactl
+          - list
+          - "--format={% raw %}{{.Status}}{% endraw %}"
+          - "{{ vm_name }}"
+      register: vm_status
+      changed_when: false
+
+    - name: Start the VM when stopped
+      ansible.builtin.command:
+        argv:
+          - limactl
+          - start
+          - --tty=false
+          - --timeout=10m
+          - "{{ vm_name }}"
+      when: vm_status.stdout | trim != 'Running'
+      changed_when: true
+
+    - name: Add the VM to the inventory
+      ansible.builtin.add_host:
+        name: "lima-{{ vm_name }}"
+        groups: application
+        ansible_user: lab13
+        ansible_ssh_common_args: "-F {{ (lima_home ~ '/' ~ vm_name ~ '/ssh.config') | quote }}"
+        ansible_python_interpreter: /usr/bin/python3
+        expected_image_id: "{{ expected_image_id }}"
+      changed_when: false
+
+- name: Start and verify the prepared application
+  hosts: application
+  become: true
+  gather_facts: false
+  vars_files:
+    - vars.yml
+  tasks:
+    - name: Wait for SSH and Python
+      ansible.builtin.wait_for_connection:
+        timeout: 300
+
+    - name: Read the image identifier from the VM
+      ansible.builtin.slurp:
+        src: /etc/lab13-image-id
+      register: vm_image_id
+
+    - name: Verify the VM was created from the Packer image
+      ansible.builtin.assert:
+        that:
+          - vm_image_id.content | b64decode | trim == expected_image_id
+
+    - name: Enable and start the prepared services
+      ansible.builtin.systemd_service:
+        name: "{{ item }}"
+        enabled: true
+        state: started
+      loop:
+        - lab13
+        - nginx
+
+    - name: Reboot the VM to test service autostart
+      ansible.builtin.reboot:
+        reboot_timeout: 300
+      when: verify_reboot | bool
+
+    - name: Restore the Lima SSH connection after reboot
+      ansible.builtin.command:
+        argv:
+          - limactl
+          - shell
+          - "{{ vm_name }}"
+          - --
+          - "true"
+      environment:
+        LIMA_HOME: "{{ lima_home }}"
+      become: false
+      delegate_to: localhost
+      changed_when: false
+      when: verify_reboot | bool
+
+    - name: Verify Nginx on guest port 80 after startup or reboot
+      ansible.builtin.uri:
+        url: http://127.0.0.1:80/
+        return_content: true
+      register: guest_http
+      until: guest_http.status == 200 and expected_image_id in guest_http.content
+      retries: 20
+      delay: 3
+
+    - name: Verify HTTP from macOS after startup or reboot
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ http_port }}/"
+        return_content: true
+      become: false
+      delegate_to: localhost
+      register: host_http
+      until: host_http.status == 200 and expected_image_id in host_http.content
+      retries: 30
+      delay: 3
+
+    - name: Show the verified image and URL
+      ansible.builtin.debug:
+        msg: "{{ expected_image_id }}: HTTP {{ host_http.status }} at http://localhost:{{ http_port }}/"

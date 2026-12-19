@@ -1,0 +1,28 @@
+- name: Build the application image
+  hosts: all
+  become: true
+  gather_facts: false
+  pre_tasks:
+    - name: Wait for cloud-init
+      ansible.builtin.raw: cloud-init status --wait
+      changed_when: false
+  roles:
+    - web
+  post_tasks:
+    - name: Locate SSH host keys
+      ansible.builtin.find:
+        paths: /etc/ssh
+        patterns: ssh_host_*
+      register: host_keys
+
+    - name: Remove SSH host keys from the image
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: absent
+      loop: "{{ host_keys.files }}"
+      loop_control:
+        label: "{{ item.path }}"
+
+    - name: Reset cloud-init for the next VM
+      ansible.builtin.command: cloud-init clean --logs --machine-id
+      changed_when: true

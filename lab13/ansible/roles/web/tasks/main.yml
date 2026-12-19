@@ -1,0 +1,69 @@
+- name: Install system packages
+  ansible.builtin.apt:
+    name:
+      - python3
+      - python3-venv
+      - python3-packaging
+      - nginx
+    state: present
+    update_cache: true
+
+- name: Create the application user
+  ansible.builtin.user:
+    name: lab13-app
+    system: true
+    create_home: false
+    shell: /usr/sbin/nologin
+
+- name: Create the application directory
+  ansible.builtin.file:
+    path: /opt/lab13
+    state: directory
+    mode: '0755'
+
+- name: Copy the application
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../app/{{ item }}"
+    dest: "/opt/lab13/{{ item }}"
+    mode: '0644'
+  loop:
+    - app.py
+    - requirements.txt
+
+- name: Install Python dependencies in the image
+  ansible.builtin.pip:
+    requirements: /opt/lab13/requirements.txt
+    virtualenv: /opt/lab13/venv
+    virtualenv_command: python3 -m venv
+
+- name: Configure the application service
+  ansible.builtin.copy:
+    src: lab13.service
+    dest: /etc/systemd/system/lab13.service
+    mode: '0644'
+
+- name: Configure Nginx
+  ansible.builtin.copy:
+    src: nginx.conf
+    dest: /etc/nginx/sites-available/default
+    mode: '0644'
+
+- name: Check the Nginx configuration
+  ansible.builtin.command: nginx -t
+  changed_when: false
+
+- name: Save the image identifier
+  ansible.builtin.copy:
+    content: "{{ image_id }}\n"
+    dest: /etc/lab13-image-id
+    mode: '0644'
+
+- name: Leave service startup to the deployment playbook
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    enabled: false
+    state: stopped
+    daemon_reload: true
+  loop:
+    - lab13
+    - nginx

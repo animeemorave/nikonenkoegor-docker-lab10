@@ -1,0 +1,78 @@
+/opt/homebrew/Cellar/ansible/15.1.0/libexec/lib/python3.15/site-packages/ansible/_internal/_ssh/_ssh_agent.py:17: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+  from cryptography.hazmat.primitives.asymmetric.dsa import (
+
+PLAY [Create a VM from the Packer image] ***************************************
+
+TASK [Check the built image] ***************************************************
+[WARNING]: Host 'localhost' is using the discovered Python interpreter at '/opt/homebrew/bin/python3.15', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.22/reference_appendices/interpreter_discovery.html for more information.
+ok: [localhost]
+
+TASK [Require a completed Packer build] ****************************************
+ok: [localhost] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Read the Packer manifest] ************************************************
+ok: [localhost]
+
+TASK [Check whether the named VM already exists] *******************************
+ok: [localhost]
+
+TASK [Read the existing VM configuration] **************************************
+skipping: [localhost]
+
+TASK [Require the existing VM to use the same image and port] ******************
+skipping: [localhost]
+
+TASK [Render the Lima configuration] *******************************************
+changed: [localhost]
+
+TASK [Create the VM once] ******************************************************
+changed: [localhost]
+
+TASK [Read the VM status] ******************************************************
+ok: [localhost]
+
+TASK [Start the VM when stopped] ***********************************************
+changed: [localhost]
+
+TASK [Add the VM to the inventory] *********************************************
+ok: [localhost]
+
+PLAY [Start and verify the prepared application] *******************************
+
+TASK [Wait for SSH and Python] *************************************************
+ok: [lima-lab13-app]
+
+TASK [Read the image identifier from the VM] ***********************************
+ok: [lima-lab13-app]
+
+TASK [Verify the VM was created from the Packer image] *************************
+ok: [lima-lab13-app] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Enable and start the prepared services] **********************************
+changed: [lima-lab13-app] => (item=lab13)
+changed: [lima-lab13-app] => (item=nginx)
+
+TASK [Verify Nginx on guest port 80] *******************************************
+ok: [lima-lab13-app]
+
+TASK [Reboot the VM to test service autostart] *********************************
+skipping: [lima-lab13-app]
+
+TASK [Verify HTTP from macOS after startup or reboot] **************************
+ok: [lima-lab13-app -> localhost]
+
+TASK [Show the verified image and URL] *****************************************
+ok: [lima-lab13-app] => {
+    "msg": "lab13-20261219-183145: HTTP 200 at http://localhost:8083/"
+}
+
+PLAY RECAP *********************************************************************
+lima-lab13-app             : ok=7    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+localhost                  : ok=9    changed=3    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+

@@ -1,0 +1,98 @@
+[1;32mqemu.ubuntu: output will be in this color.[0m
+
+[1;32m==> qemu.ubuntu: Retrieving ISO[0m
+[1;32m==> qemu.ubuntu: Trying https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-arm64.img[0m
+[1;32m==> qemu.ubuntu: Trying https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-arm64.img?checksum=sha256%3A988fa609ca9078ab9374d7574adb0c86ff108340a1afd24e1131018dcf9fb6c5[0m
+[1;32m==> qemu.ubuntu: https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-arm64.img?checksum=sha256%3A988fa609ca9078ab9374d7574adb0c86ff108340a1afd24e1131018dcf9fb6c5 => /Users/nikonenkoegor/my_hw/nikonenkoegor-docker-lab10/lab13/.build/cache/68cf9b2bd87a121cfc7ba6bae8e39259cde2723e.iso[0m
+[1;32m==> qemu.ubuntu: Creating CD disk...[0m
+[1;32m==> qemu.ubuntu: Creating hybrid image...[0m
+[1;32m==> qemu.ubuntu: Done copying paths from CD_dirs[0m
+[1;32m==> qemu.ubuntu: Copying hard drive...[0m
+[1;32m==> qemu.ubuntu: Resizing hard drive...[0m
+[1;32m==> qemu.ubuntu: Found port for communicator (SSH, WinRM, etc): 3625.[0m
+[1;32m==> qemu.ubuntu: Using existing SSH private key[0m
+[1;32m==> qemu.ubuntu: Looking for available port between 5900 and 6000 on 127.0.0.1[0m
+[1;32m==> qemu.ubuntu: Starting VM, booting disk image[0m
+[1;32m==> qemu.ubuntu: The VM will be run headless, without a GUI. If you want to
+==> qemu.ubuntu: view the screen of the VM, connect via VNC without a password to
+==> qemu.ubuntu: vnc://127.0.0.1:5914[0m
+[1;32m==> qemu.ubuntu: Overriding default Qemu arguments with qemuargs template option...[0m
+[1;32m==> qemu.ubuntu: Waiting 10s for boot...[0m
+[1;32m==> qemu.ubuntu: Connecting to VM via VNC (127.0.0.1:5914)[0m
+[1;32m==> qemu.ubuntu: Typing the boot commands over VNC...[0m
+[1;32m==> qemu.ubuntu: Not using a NetBridge -- skipping StepWaitGuestAddress[0m
+[1;32m==> qemu.ubuntu: Using SSH communicator to connect: 127.0.0.1[0m
+[1;32m==> qemu.ubuntu: Waiting for SSH to become available...[0m
+[1;32m==> qemu.ubuntu: Connected to SSH![0m
+[1;32m==> qemu.ubuntu: Provisioning with Ansible...[0m
+[1;32m==> qemu.ubuntu: Not using Proxy adapter for Ansible run:
+==> qemu.ubuntu: 	Using ssh keys from Packer communicator...[0m
+[1;32m==> qemu.ubuntu: Executing Ansible: ansible-playbook -e packer_build_name="ubuntu" -e packer_builder_type=qemu -e packer_http_addr=10.0.2.2:0 --ssh-extra-args '-o IdentitiesOnly=yes' --extra-vars image_id=lab13-20261219-183145 -e ansible_ssh_private_key_file=./.build/packer-ssh -i /var/folders/7h/6w745bd110b37w4fm8p728480000gn/T/packer-provisioner-ansible1530409849 /Users/nikonenkoegor/my_hw/nikonenkoegor-docker-lab10/lab13/ansible/provision.yml[0m
+[1;32m==> qemu.ubuntu: /opt/homebrew/Cellar/ansible/15.1.0/libexec/lib/python3.15/site-packages/ansible/_internal/_ssh/_ssh_agent.py:17: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.[0m
+[1;32m==> qemu.ubuntu:   from cryptography.hazmat.primitives.asymmetric.dsa import ([0m
+[1;32m==> qemu.ubuntu:[0m
+[1;32m==> qemu.ubuntu: PLAY [Build the application image] *********************************************[0m
+[1;32m==> qemu.ubuntu:[0m
+[1;32m==> qemu.ubuntu: TASK [Wait for cloud-init] *****************************************************[0m
+[1;32m==> qemu.ubuntu: ok: [default][0m
+[1;32m==> qemu.ubuntu:[0m
+[1;32m==> qemu.ubuntu: TASK [web : Install system packages] *******************************************[0m
+[1;32m==> qemu.ubuntu: [WARNING]: Host 'default' is using the discovered Python interpreter at '/usr/bin/python3.12', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.22/reference_appendices/interpreter_discovery.html for more information.[0m
+[1;32m==> qemu.ubuntu: changed: [default][0m
+[1;32m==> qemu.ubuntu:[0m
+[1;32m==> qemu.ubuntu: TASK [web : Create the application user] ***************************************[0m
+[1;32m==> qemu.ubuntu: changed: [default][0m
+[1;32m==> qemu.ubuntu:[0m
+[1;32m==> qemu.ubuntu: TASK [web : Create the application directory] **********************************[0m
+[1;32m==> qemu.ubuntu: changed: [default][0m
+[1;32m==> qemu.ubuntu:[0m
+[1;32m==> qemu.ubuntu: TASK [web : Copy the application] **********************************************[0m
+[1;32m==> qemu.ubuntu: changed: [default] => (item=app.py)[0m
+[1;32m==> qemu.ubuntu: changed: [default] => (item=requirements.txt)[0m
+[1;32m==> qemu.ubuntu:[0m
+[1;32m==> qemu.ubuntu: TASK [web : Install Python dependencies in the image] **************************[0m
+[1;32m==> qemu.ubuntu: changed: [default][0m
+[1;32m==> qemu.ubuntu:[0m
+[1;32m==> qemu.ubuntu: TASK [web : Configure the application service] *********************************[0m
+[1;32m==> qemu.ubuntu: changed: [default][0m
+[1;32m==> qemu.ubuntu:[0m
+[1;32m==> qemu.ubuntu: TASK [web : Configure Nginx] ***************************************************[0m
+[1;32m==> qemu.ubuntu: changed: [default][0m
+[1;32m==> qemu.ubuntu:[0m
+[1;32m==> qemu.ubuntu: TASK [web : Check the Nginx configuration] *************************************[0m
+[1;32m==> qemu.ubuntu: ok: [default][0m
+[1;32m==> qemu.ubuntu:[0m
+[1;32m==> qemu.ubuntu: TASK [web : Save the image identifier] *****************************************[0m
+[1;32m==> qemu.ubuntu: changed: [default][0m
+[1;32m==> qemu.ubuntu:[0m
+[1;32m==> qemu.ubuntu: TASK [web : Leave service startup to the deployment playbook] ******************[0m
+[1;32m==> qemu.ubuntu: ok: [default] => (item=lab13)[0m
+[1;32m==> qemu.ubuntu: changed: [default] => (item=nginx)[0m
+[1;32m==> qemu.ubuntu:[0m
+[1;32m==> qemu.ubuntu: TASK [Locate SSH host keys] ****************************************************[0m
+[1;32m==> qemu.ubuntu: ok: [default][0m
+[1;32m==> qemu.ubuntu:[0m
+[1;32m==> qemu.ubuntu: TASK [Remove SSH host keys from the image] *************************************[0m
+[1;32m==> qemu.ubuntu: changed: [default] => (item=/etc/ssh/ssh_host_rsa_key)[0m
+[1;32m==> qemu.ubuntu: changed: [default] => (item=/etc/ssh/ssh_host_ecdsa_key)[0m
+[1;32m==> qemu.ubuntu: changed: [default] => (item=/etc/ssh/ssh_host_ecdsa_key.pub)[0m
+[1;32m==> qemu.ubuntu: changed: [default] => (item=/etc/ssh/ssh_host_ed25519_key.pub)[0m
+[1;32m==> qemu.ubuntu: changed: [default] => (item=/etc/ssh/ssh_host_ed25519_key)[0m
+[1;32m==> qemu.ubuntu: changed: [default] => (item=/etc/ssh/ssh_host_rsa_key.pub)[0m
+[1;32m==> qemu.ubuntu:[0m
+[1;32m==> qemu.ubuntu: TASK [Reset cloud-init for the next VM] ****************************************[0m
+[1;32m==> qemu.ubuntu: changed: [default][0m
+[1;32m==> qemu.ubuntu:[0m
+[1;32m==> qemu.ubuntu: PLAY RECAP *********************************************************************[0m
+[1;32m==> qemu.ubuntu: default                    : ok=14   changed=11   unreachable=0    failed=0    skipped=0    rescued=0    ignored=0[0m
+[1;32m==> qemu.ubuntu:[0m
+[1;32m==> qemu.ubuntu: Gracefully halting virtual machine...[0m
+[1;32m==> qemu.ubuntu: Converting hard drive...[0m
+[1;32m==> qemu.ubuntu: Running post-processor:  (type manifest)[0m
+[1;32mBuild 'qemu.ubuntu' finished after 53 seconds 385 milliseconds.[0m
+
+==> Wait completed after 53 seconds 385 milliseconds
+
+==> Builds finished. The artifacts of successful builds are:
+--> qemu.ubuntu: VM files in directory: ./.build/image
+--> qemu.ubuntu: VM files in directory: ./.build/image

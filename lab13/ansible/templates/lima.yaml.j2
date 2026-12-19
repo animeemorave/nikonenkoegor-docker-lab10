@@ -1,0 +1,25 @@
+vmType: qemu
+arch: aarch64
+cpus: 2
+memory: 2GiB
+disk: 12GiB
+images:
+  - location: {{ image_path | realpath | to_json }}
+    arch: aarch64
+    digest: "sha256:{{ image_file.stat.checksum }}"
+mounts: []
+containerd:
+  system: false
+  user: false
+user:
+  name: lab13
+  uid: 1001
+  home: /home/lab13
+ssh:
+  loadDotSSHPubKeys: false
+portForwards:
+  - guestPort: 80
+    hostPort: {{ http_port }}
+    hostIP: 127.0.0.1
+  - guestPortRange: [1, 65535]
+    ignore: true

@@ -1,0 +1,17 @@
+image: .build/image/lab13.qcow2
+file format: qcow2
+virtual size: 12 GiB (12884901888 bytes)
+disk size: 2.42 GiB
+cluster_size: 65536
+Format specific information:
+    compat: 1.1
+    compression type: zlib
+    lazy refcounts: false
+    refcount bits: 16
+    corrupt: false
+    extended l2: false
+Child node '/file':
+    filename: .build/image/lab13.qcow2
+    protocol type: file
+    file length: 2.42 GiB (2596667392 bytes)
+    disk size: 2.42 GiB

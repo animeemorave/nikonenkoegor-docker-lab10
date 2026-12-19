@@ -1,0 +1,7 @@
+vm_name: lab13-app
+project_dir: "{{ playbook_dir }}/.."
+image_path: "{{ project_dir }}/.build/image/lab13.qcow2"
+manifest_path: "{{ project_dir }}/.build/manifest.json"
+lima_home: "{{ lookup('env', 'LIMA_HOME') | default(lookup('env', 'HOME') ~ '/.lima', true) }}"
+http_port: 8083
+verify_reboot: false

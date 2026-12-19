@@ -1,0 +1,21 @@
+{
+  "builds": [
+    {
+      "name": "ubuntu",
+      "builder_type": "qemu",
+      "build_time": 1797705160,
+      "files": [
+        {
+          "name": ".build/image/lab13.qcow2",
+          "size": 2596667392
+        }
+      ],
+      "artifact_id": "VM",
+      "packer_run_uuid": "522cada9-3744-a161-f1bf-016289d1141f",
+      "custom_data": {
+        "image_id": "lab13-20261219-183145"
+      }
+    }
+  ],
+  "last_run_uuid": "522cada9-3744-a161-f1bf-016289d1141f"
+}
